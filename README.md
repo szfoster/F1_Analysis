@@ -46,14 +46,35 @@ Piastri**, with a second comparison for Leclerc vs. Piastri.
 | `command.py` | Combined two-seat page — driver dropdowns, Monte Carlo lap planning, simulated run comparison. |
 | `tracks/` | Rendered output for 2024 Monaco, plus the cached session CSVs used by `consistency.py`. |
 
-### A note on what the data can and can't support
+### Measuring the noise floor instead of assuming it
 
-`consistency.py` was written to test per-corner driver repeatability. Running it
-against this feed showed that **corner times and lateral racing line are not
-measurable at this sampling resolution** — the variation between laps sits below
-the noise floor. That's reported in the tool rather than papered over, and it's
-the reason the consistency metrics are limited to the four longitudinal markers
-above.
+The hard part of this project isn't computing a difference between two laps —
+it's knowing whether that difference is real.
+
+`consistency.py` doesn't assume a noise level. It measures one. Every push lap
+is re-measured eight times as the feed might have recorded it: samples taken at
+other moments, fresh position error added, and position timestamps jittered. The
+position error itself is estimated from how much the car's line wobbles on
+straights, where it should be smooth. How much a measurement moves across those
+re-measurements *is* the measurement noise, and a driver's lap-to-lap spread at
+a corner counts as real only when it clearly exceeds it.
+
+That's then calibrated against ground truth. Official sector times come from
+timing loops and are exact, so the middle sector — timed between two gates out
+on the track, exactly like a corner — gives an independent check on how
+precisely the position data can time a gate. It comes out around ±0.08 s, which
+is the finding that shaped the rest of the project:
+
+- **Corner times can't be resolved from position data at that precision**, so
+  `whatif.py` computes gains from the speed trace instead, scaled so each lap's
+  corners sum to its official lap time.
+- **The line at the apex is measured but isn't used.** It didn't separate a
+  driver's quickest passes through a corner from their slowest, so drawing fast
+  and slow racing lines on the track would have been reading noise.
+
+Four measurements survived that screening — apex speed, brake point,
+full-throttle point, and exit speed — and those are what the what-if engine is
+built on.
 
 ---
 

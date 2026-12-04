@@ -109,8 +109,7 @@ def build(C, folder, session, code=None, rival=None, drivers=None, W=None, heigh
 
 _HEAD = r"""<style>
   #seat{left:44vw}
-  #ui{max-width:230px;font-size:11px;padding:7px 9px}
-  #ui > .sub, #ui .row:has(#ex), #ui .row:has(#angled){display:none}
+  #ui{max-width:300px;font-size:11px;padding:7px 9px}
   #hud{min-width:0;width:calc(100% - 40px);max-width:600px}
   body.cockpit #hud{max-width:calc(100% - 290px)}
   #cc #cc-map{max-height:250px}

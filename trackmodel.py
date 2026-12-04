@@ -3517,7 +3517,15 @@ renderer.setAnimationLoop(() => {
     }
     if (state.mode === "cockpit") updateWheel(cars[state.follow], cars[1 - state.follow]);
   }
-  if (state.mode === "orbit") controls.update();
+    if (state.mode === "orbit") {
+    const cc = cars[state.follow];
+    if (cc) {
+      const d = cc.car.position.clone().sub(controls.target);
+      camera.position.add(d);
+      controls.target.copy(cc.car.position);
+    }
+    controls.update();
+  }
   renderer.render(scene, camera);
 });
 </script>
