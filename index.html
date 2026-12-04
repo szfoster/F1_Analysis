@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Qualifying Telemetry Analysis</title>
+<meta name="description" content="Where one driver gains time on another, mapped onto the circuit from qualifying telemetry.">
+<style>
+  :root{
+    --bg:#0c0e12; --panel:#14171d; --line:#232833;
+    --ink:#e9ecf1; --muted:#9aa3b2; --accent:#e8453c; --accent-2:#4a9eff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:64px 16px 96px}
+  .eyebrow{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin:0 0 14px
+  }
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:0 0 18px;letter-spacing:-.02em}
+  .lede{font-size:clamp(17px,2.4vw,20px);color:var(--muted);margin:0 0 14px;max-width:62ch}
+  .lede strong{color:var(--ink);font-weight:600}
+  h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+     margin:56px 0 18px;font-weight:600}
+  .rule{height:1px;background:var(--line);border:0;margin:40px 0 0}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  a.card{
+    display:block;text-decoration:none;color:inherit;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:20px 20px 18px;transition:border-color .15s ease, transform .15s ease;
+  }
+  a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  a.card .t{font-weight:600;font-size:17px;margin:0 0 6px;letter-spacing:-.01em}
+  a.card .d{color:var(--muted);font-size:14px;margin:0}
+  a.card .tag{
+    display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent-2);border:1px solid var(--line);border-radius:999px;
+    padding:2px 9px;margin-bottom:12px
+  }
+  ol{padding-left:20px;color:var(--muted);max-width:66ch}
+  ol li{margin:0 0 8px}
+  ol li strong{color:var(--ink);font-weight:600}
+  .note{color:var(--muted);font-size:14px;max-width:66ch}
+  .foot{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);
+        color:var(--muted);font-size:13px;max-width:70ch}
+  .foot a{color:var(--accent-2)}
+  .repo{display:inline-block;margin-top:22px;font-size:14px;color:var(--accent-2);text-decoration:none}
+  .repo:hover{text-decoration:underline}
+  @media (max-width:520px){ .wrap{padding:40px 16px 72px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Formula 1 · Telemetry Analysis</p>
+  <h1>Where the lap time actually goes</h1>
+  <p class="lede">
+    A lap time tells you <strong>who</strong> was faster. It doesn't tell you
+    <strong>where</strong>. This project models speed as a smooth function of
+    distance so two drivers' laps can be compared point for point, then maps the
+    difference back onto the circuit.
+  </p>
+  <p class="lede">
+    Worked example: 2024 Monaco Grand Prix qualifying.
+  </p>
+  <a class="repo" href="https://github.com/szfoster/F1_Analysis">View the source on GitHub →</a>
+
+  <h2>Interactive</h2>
+  <div class="grid">
+    <a class="card" href="OPEN_ME_command_center.html">
+      <span class="tag">Start here</span>
+      <p class="t">Command Center</p>
+      <p class="d">Driver selection, lap planning, and simulated run comparison in one view.</p>
+    </a>
+    <a class="card" href="tracks/2024_monaco-grand-prix/replay_ALO_PIA.html">
+      <span class="tag">3D Replay</span>
+      <p class="t">Alonso vs. Piastri</p>
+      <p class="d">Synchronised 3D replay with cockpit and chase cameras, ghost car, and throttle/brake ribbons.</p>
+    </a>
+    <a class="card" href="tracks/2024_monaco-grand-prix/replay_LEC_PIA.html">
+      <span class="tag">3D Replay</span>
+      <p class="t">Leclerc vs. Piastri</p>
+      <p class="d">The same comparison for Monaco's home driver.</p>
+    </a>
+    <a class="card" href="tracks/2024_monaco-grand-prix/track.html">
+      <span class="tag">Circuit</span>
+      <p class="t">Monaco, modelled</p>
+      <p class="d">The circuit rebuilt from telemetry, with surroundings from OpenStreetMap.</p>
+    </a>
+  </div>
+
+  <h2>Method</h2>
+  <ol>
+    <li>Pull both drivers' <strong>fastest qualifying laps</strong> from the session telemetry.</li>
+    <li>Fit a <strong>generalized additive model</strong> of speed against lap distance for driver two.</li>
+    <li><strong>Predict that model at driver one's distance samples</strong>, putting both laps on a common basis — raw traces sample at different points and can't be subtracted directly.</li>
+    <li>Map the difference onto the circuit as a <strong>spatial delta</strong>, showing which corners and straights the gap was built in.</li>
+  </ol>
+  <p class="note">
+    A companion tool measures per-corner repeatability — brake point, apex speed,
+    full-throttle point, exit speed — against the noise floor of the feed itself,
+    so a difference is only reported when it exceeds what the data can resolve.
+  </p>
+
+  <div class="foot">
+    Built for SAL 606 at Syracuse University. Telemetry via
+    <a href="https://github.com/TracingInsights">tif1 / TracingInsights</a>;
+    circuit context © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+    contributors; 3D rendering with <a href="https://threejs.org/">three.js</a>.
+    <br><br>
+    Unofficial and unaffiliated — no connection to Formula 1, the FIA, or any team.
+    F1 and FORMULA ONE are trademarks of Formula One Licensing B.V.
+  </div>
+
+</div>
+</body>
+</html>
